@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dosya Yükleme</title>
+</head>
+<body>
+  <h2>Dosya Yükle</h2>
+  
+  <!-- Çoklu dosya seçimi -->
+  <form id="uploadForm" enctype="multipart/form-data" method="POST" action="https://file.io">
+    <input type="file" id="fileInput" name="file" multiple accept="image/*,application/pdf">
+    <button type="submit">Yükle</button>
+  </form>
+
+  <div id="result"></div>
+
+  <script>
+    const form = document.getElementById('uploadForm');
+    const resultDiv = document.getElementById('result');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const files = document.getElementById('fileInput').files;
+      if (!files.length) {
+        alert("Lütfen dosya seçin!");
+        return;
+      }
+
+      // Tek tek yükleme örneği
+      [...files].forEach(file => {
+        const formData = new FormData();
+        formData.append("file", file);
+        fetch("https://file.io", { method: "POST", body: formData })
+          .then(res => res.json())
+          .then(data => {
+            console.log(data);
+            resultDiv.innerHTML += `<p>${file.name} yüklendi: <a href="${data.link}" target="_blank">${data.link}</a></p>`;
+          })
+          .catch(err => console.error(err));
+      });
+    });
+  </script>
+</body>
+</html>
